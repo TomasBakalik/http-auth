@@ -1,25 +1,40 @@
-const url = "http://lmpss3.dev.spsejecna.net/procedure.php";
+const url = "http://lmpss3.dev.spsejecna.net/procedure2.php";
+
+function make_base_auth(user, password) {
+    return "Basic " + btoa(user + ":" + password);
+}
+
+const username = "coffe";
+const password = "kafe";
+const AUTH_HEADER = make_base_auth(username, password);
 
 let vybranyUzivatelId = "";
 
 async function nacteniLidi(apiUrl){
     const odpoved = await fetch(`${apiUrl}?cmd=getPeopleList`, {
-    method: "GET",
-    credentials: "include"
-  });
+        method: "GET",
+        credentials: "include",
+        headers: {
+            "Authorization": AUTH_HEADER
+        }
+    });
 
-  if(!odpoved.ok){
-    throw new Error(`getPeopleList HTTP ${odpoved.status}`);
-  }
+    if(!odpoved.ok){
+        throw new Error(`getPeopleList HTTP ${odpoved.status}`);
+    }
 
-  return await odpoved.json();
+    return await odpoved.json();
 }
 
 async function nactiTyp(apiUrl){
     const odpoved = await fetch(`${apiUrl}?cmd=getTypesList`,{
         method: "GET",
         credentials: "include",
+        headers: {
+            "Authorization": AUTH_HEADER
+        }
     });
+
     if(!odpoved.ok){
         throw new Error(`getTypesList HTTP ${odpoved.status}`);
     }
@@ -134,9 +149,6 @@ function vypisTypu(typObj){
 
         place.appendChild(radek);
     });
-
-    
-    
 }
 
 function dataProOdeslani(){
@@ -151,12 +163,10 @@ function dataProOdeslani(){
         });
     });
 
-    const data = {
+    return {
         user: vybranyUzivatelId,
         drinks: drinks
-    }
-
-    return data;
+    };
 }
 
 async function odesilani(apiUrl, data){
@@ -164,10 +174,10 @@ async function odesilani(apiUrl, data){
         method: "POST",
         credentials: "include",
         headers: {
-            "Content-Type": "application/json"
+            "Content-Type": "application/json",
+            "Authorization": AUTH_HEADER
         },
         body: JSON.stringify(data)
-
     });
 
     if(!odp.ok){
@@ -186,7 +196,6 @@ async function odeslatButton() {
         const data = dataProOdeslani();
 
         console.log("Data:", data);
-
 
         const vysledek = await odesilani(url, data);
 
@@ -235,9 +244,7 @@ function nacteniUzivatele(){
             nahraniCookie("posledniUzivatel");
 }
 
-
-
-window.addEventListener("DOMContentLoaded",async (event) => {
+window.addEventListener("DOMContentLoaded", async () => {
     const stav = document.getElementById("stav");
 
     try{
